@@ -1,0 +1,176 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Pinterest Creator Backup Tool API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: pins
+    description: Pinterest pin operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /pins/check:
+    post:
+      operationId: checkPin
+      tags: [pins]
+      summary: Check a Pinterest pin URL
+      description: Validates a Pinterest URL and returns pin metadata if available
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PinCheckInput"
+      responses:
+        "200":
+          description: Pin check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PinCheckResult"
+        "400":
+          description: Invalid URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /download:
+    post:
+      operationId: downloadPin
+      tags: [pins]
+      summary: Download media from a Pinterest pin URL
+      description: Uses yt-dlp to extract and return downloadable video info from a Pinterest URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DownloadInput"
+      responses:
+        "200":
+          description: Download result with video info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadResult"
+        "400":
+          description: Invalid URL or extraction failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error during extraction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    PinCheckInput:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: The Pinterest pin URL to check
+
+    PinCheckResult:
+      type: object
+      required:
+        - valid
+        - url
+        - message
+        - canExtract
+      properties:
+        valid:
+          type: boolean
+          description: Whether this is a valid Pinterest URL
+        url:
+          type: string
+          description: The validated URL
+        pinId:
+          type: ["string", "null"]
+          description: Extracted pin ID if detectable
+        message:
+          type: string
+          description: Status message for the user
+        canExtract:
+          type: boolean
+          description: Whether direct video extraction is possible
+        disclaimer:
+          type: ["string", "null"]
+          description: Any disclaimer or warning to display
+
+    DownloadInput:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: The Pinterest pin URL to download media from
+
+    DownloadResult:
+      type: object
+      required:
+        - success
+        - url
+      properties:
+        success:
+          type: boolean
+        url:
+          type: string
+          description: Original input URL
+        title:
+          type: ["string", "null"]
+          description: Video title extracted by yt-dlp
+        thumbnail:
+          type: ["string", "null"]
+          description: Thumbnail URL
+        videoUrl:
+          type: ["string", "null"]
+          description: Direct video URL for browser download
+        ext:
+          type: ["string", "null"]
+          description: File extension (e.g. mp4)
+        filesize:
+          type: ["number", "null"]
+          description: File size in bytes if known
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string

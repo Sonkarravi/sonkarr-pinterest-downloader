@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "9Olu3MO6u-ojXKe_o44s_"
+uri = "file://pinterest-backup-tool.zip"
+type = "unspecified"
+title = "Pinterest Creator Backup Tool — Full Project"
